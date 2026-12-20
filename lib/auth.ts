@@ -22,7 +22,7 @@ function sessionKey() {
 export async function logIn(password: string) {
   const adminPassword = process.env.ADMIN_PASSWORD;
   const key = sessionKey();
-  if (!key || !adminPassword || adminPassword.length < 16 || !secretsMatch(password, adminPassword)) return false;
+  if (!key || !adminPassword || !secretsMatch(password, adminPassword)) return false;
   const token = await new SignJWT({})
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject('admin').setAudience('rio-plus-panel').setExpirationTime('8h').sign(key);

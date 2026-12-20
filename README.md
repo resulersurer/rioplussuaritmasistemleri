@@ -12,7 +12,7 @@ Next.js tanıtım sitesi ve filtre bakım takibi için yönetim paneli. Ana sayf
 | Değişken | Değer |
 | --- | --- |
 | `DATABASE_URL` | Ayrı Neon projenizin pooled Postgres bağlantı adresi |
-| `ADMIN_PASSWORD` | En az 16 karakterli, rastgele bir yönetici parolası |
+| `ADMIN_PASSWORD` | Yönetim panelinde kullanılan parola |
 | `SESSION_SECRET` | En az 32 karakterli rastgele oturum anahtarı |
 | `CRON_SECRET` | Vercel Cron kimlik doğrulaması için ayrı bir rastgele anahtar |
 | `CONTACT_PHONE` | Ana sayfadaki arama bağlantısı için isteğe bağlı uluslararası telefon numarası |
