@@ -4,7 +4,7 @@ Next.js tanıtım sitesi ve filtre bakım takibi için yönetim paneli. Ana sayf
 
 ## Kurulum
 
-1. Kendi Neon projenizi oluşturun. Neon SQL Editor’da [başlangıç şemasını](db/001_initial.sql) ve ardından [kasa şemasını](db/002_cash_movements.sql) çalıştırın.
+1. Kendi Neon projenizi oluşturun. Neon SQL Editor’da [başlangıç şemasını](db/001_initial.sql) ve ardından [kasa şemasını](db/002_cash_movements.sql) ve [eski müşteri şemasını](db/003_legacy_customers.sql) sırayla çalıştırın.
 2. `.env.example` dosyasını `.env.local` olarak kopyalayın ve aşağıdaki değerleri doldurun. Vercel projenizin Production ortamına aynı değişkenleri tanımlayın.
 3. Yerelde `npm ci` ve `npm run dev` çalıştırın. Derleme için `npm run build` kullanın.
 4. Vercel'e Next.js projesi olarak yayınlayın. Depodaki `vercel.json` günlük kontrolü yapılandırır.
@@ -27,3 +27,9 @@ Rastgele değerler üretmek için her değişken için ayrı ayrı `openssl rand
 - Hatırlatma, takvim bazlı bakım zamanını gösterir. Fiziksel filtre doluluk ölçümü ve müşteriye SMS, WhatsApp veya e-posta gönderimi bu sürümün kapsamı dışındadır.
 
 [Neon bağlantısı](https://neon.com/docs/connect/connect-from-any-app) · [Vercel Cron](https://vercel.com/docs/schedules/cron-jobs/manage-cron-jobs)
+
+## Eski müşteri rehberi
+
+`node scripts/import-customers.mjs "/yol/musteriler.vcf"` dosyayı inceler ve kayıt sayılarını verir. Aktarım ad ve telefon alanlarını kullanır. Aynı ad ve numaraya sahip kayıtlar bir kez alınır. Cihaz ve kurulum tarihi panelden sonradan eklenebilir.
+
+Yükleme için önce kasa ve eski müşteri şemalarının hedef veritabanına uygulanmış olması gerekir. Hedef bağlantı `DATABASE_URL` olarak ayarlandığında komuta `--apply` eklemek veritabanına yazar.

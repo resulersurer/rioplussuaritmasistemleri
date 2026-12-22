@@ -38,14 +38,15 @@ export async function saveCustomer(data: FormData) {
   const device = field(data, 'device');
   const address = field(data, 'address');
   const installed = field(data, 'installed_on');
-  if (!name || name.length > 120 || !phone || phone.length > 40 || !device ||
-      device.length > 120 || address.length > 500 || (id ? !validId(id) : !validDate(installed))) {
+  if (!name || name.length > 120 || !phone || phone.length > 40 || (!id && !device) ||
+      device.length > 120 || address.length > 500 || (id && !validId(id)) || ((!id || installed) && !validDate(installed))) {
     redirect(id && validId(id) ? `/panel?menu=musteriler&musteri=${id}&durum=gecersiz` : '/panel?menu=musteriler&durum=gecersiz#kayit');
   }
 
   const sql = db();
   if (id) {
-    await sql`UPDATE customers SET name = ${name}, phone = ${phone}, address = ${address}, device = ${device} WHERE id = ${id}`;
+    await sql`UPDATE customers SET name = ${name}, phone = ${phone}, address = ${address}, device = ${device},
+      installed_on = coalesce(installed_on, ${installed || null}::date) WHERE id = ${id}`;
     redirect(`/panel?menu=musteriler&musteri=${id}&durum=kaydedildi`);
   }
   const [customer] = await sql`

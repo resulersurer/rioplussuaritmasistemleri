@@ -16,7 +16,7 @@ type CustomerSummary = Pick<Customer, 'id' | 'name' | 'phone' | 'device' | 'due_
 
 type Customer = {
   id: string; name: string; phone: string; address: string; device: string;
-  installed_on: string; due_on: string; last_service_on: string | null;
+  installed_on: string | null; due_on: string | null; last_service_on: string | null;
 };
 
 const messages: Record<string, string> = {
@@ -35,8 +35,8 @@ function CustomerForm({ customer, today }: {customer?: Customer; today: string})
     {customer && <input type="hidden" name="id" value={customer.id} />}
     <label>Ad soyad<input name="name" required maxLength={120} defaultValue={customer?.name} /></label>
     <label>Telefon<input name="phone" type="tel" required maxLength={40} defaultValue={customer?.phone} /></label>
-    <label>Cihaz / model<input name="device" required maxLength={120} defaultValue={customer?.device} /></label>
-    <label>Kurulum tarihi<input name="installed_on" type="date" required min="1900-01-01" max={today} defaultValue={customer?.installed_on ?? today} readOnly={!!customer} /></label>
+    <label>Cihaz / model<input name="device" required={!customer} maxLength={120} defaultValue={customer?.device} /></label>
+    <label>Kurulum tarihi<input name="installed_on" type="date" required={!customer} min="1900-01-01" max={today} defaultValue={customer ? customer.installed_on ?? undefined : today} readOnly={!!customer?.installed_on} /></label>
     <label className="wide">Adres<textarea name="address" rows={2} maxLength={500} defaultValue={customer?.address} /></label>
     <div className="wide"><button className="button" type="submit">Müşteriyi kaydet</button></div>
   </form>;
@@ -120,7 +120,7 @@ async function Overview({ today }: {today: string}) {
   const [totals, [counts], upcoming] = await Promise.all([
     cashTotals(today.slice(0, 7)),
     sql`SELECT count(*)::text AS customers, count(*) FILTER (WHERE due_on <= ${today}::date)::text AS due FROM customers`,
-    sql`SELECT id, name, device, due_on::text FROM customers ORDER BY due_on, name, id LIMIT 6`,
+    sql`SELECT id, name, device, due_on::text FROM customers WHERE due_on IS NOT NULL ORDER BY due_on, name, id LIMIT 6`,
   ]);
   return <>
     <section className="crm-section"><div className="detail-heading"><h2>Bu ayın finans özeti</h2><Link href="/panel?menu=finans">Kasayı görüntüle</Link></div><CashCards totals={totals} /></section>
@@ -137,13 +137,13 @@ async function Overview({ today }: {today: string}) {
 function MaintenanceTable({ rows, today }: {rows: CustomerSummary[]; today: string}) {
   return rows.length ? <div className="table-scroll"><table>
     <thead><tr><th>Müşteri</th><th>Cihaz</th><th>Bakım tarihi</th><th>Durum</th></tr></thead>
-    <tbody>{rows.map(item => <tr key={item.id}><td><Link href={customerLink(item.id)}>{item.name}</Link></td><td>{item.device}</td><td>{dateLabel(item.due_on)}</td><td><span className={`crm-badge ${item.due_on <= today ? 'overdue' : ''}`}>{item.due_on < today ? 'Gecikti' : item.due_on === today ? 'Bugün' : 'Planlı'}</span></td></tr>)}</tbody>
+    <tbody>{rows.map(item => <tr key={item.id}><td><Link href={customerLink(item.id)}>{item.name}</Link></td><td>{item.device || '—'}</td><td>{item.due_on ? dateLabel(item.due_on) : 'Tarih eksik'}</td><td><span className={`crm-badge ${item.due_on && item.due_on <= today ? 'overdue' : ''}`}>{item.due_on && item.due_on < today ? 'Gecikti' : item.due_on === today ? 'Bugün' : 'Planlı'}</span></td></tr>)}</tbody>
   </table></div> : <p>Takvimde bakım kaydı yok.</p>;
 }
 
 async function Maintenance({ today }: {today: string}) {
   const sql = db();
-  const rows = await sql`SELECT id, name, device, due_on::text FROM customers ORDER BY due_on, name, id`;
+  const rows = await sql`SELECT id, name, device, due_on::text FROM customers WHERE due_on IS NOT NULL ORDER BY due_on, name, id`;
   return <section className="panel-card"><h2>Filtre bakım takvimi</h2><MaintenanceTable rows={rows as CustomerSummary[]} today={today} /></section>;
 }
 
@@ -155,7 +155,7 @@ async function Notifications() {
   return <section className="panel-card"><h2>Bekleyen bakım bildirimleri <span className="count">{rows.length}</span></h2>
     {rows.length ? <ul className="reminders">{rows.map(item => <li key={item.id}>
       <Link href={customerLink(item.id)}>{item.name}</Link>
-      <span>Filtre değişim zamanı geldi · {dateLabel(item.due_on)}</span><span>Bildirim · {dateLabel(item.created_on)}</span>
+      <span>Filtre değişim zamanı geldi · {item.due_on ? dateLabel(item.due_on) : 'Tarih eksik'}</span><span>Bildirim · {dateLabel(item.created_on)}</span>
     </li>)}</ul> : <p>Bekleyen bakım bildirimi yok.</p>}
   </section>;
 }
@@ -181,12 +181,12 @@ async function Customers({ params, today }: {params: Params; today: string}) {
       <CustomerForm customer={customer} today={today} />
       <div className="service-record">
         <h3><CalendarCheck size={19} /> Filtre bakımı</h3>
-        <p>Sonraki bakım tarihi <strong>{dateLabel(customer.due_on)}</strong></p>
-        <form action={recordChange} className="inline-form">
+        <p>Sonraki bakım tarihi <strong>{customer.due_on ? dateLabel(customer.due_on) : 'Tarih eksik'}</strong></p>
+        {customer.installed_on ? <form action={recordChange} className="inline-form">
           <input name="id" type="hidden" value={customer.id} />
           <label>Değişim tarihi<input name="changed_on" type="date" min={customer.installed_on} max={today} defaultValue={today} required /></label>
           <button className="button" type="submit">Filtre değişimini kaydet</button>
-        </form>
+        </form> : <p>Filtre bakımı için önce kurulum tarihini ekleyin.</p>}
         {history.length > 0 && <details><summary>Filtre değişim geçmişi</summary><ul>{history.map(entry => <li key={entry.changed_on}>{dateLabel(entry.changed_on)}</li>)}</ul></details>}
       </div>
     </section>}
@@ -199,7 +199,7 @@ async function Customers({ params, today }: {params: Params; today: string}) {
       </form>
       {customers.length ? <div className="table-scroll"><table>
         <thead><tr><th>Müşteri</th><th>Telefon</th><th>Cihaz</th><th>Bakım tarihi</th></tr></thead>
-        <tbody>{customers.map(item => <tr key={item.id}><td><Link href={`/panel?menu=musteriler&musteri=${item.id}#detay`}>{item.name}</Link></td><td>{item.phone}</td><td>{item.device}</td><td><span className={item.due_on <= today ? 'overdue' : undefined}>{dateLabel(item.due_on)}</span></td></tr>)}</tbody>
+        <tbody>{customers.map(item => <tr key={item.id}><td><Link href={`/panel?menu=musteriler&musteri=${item.id}#detay`}>{item.name}</Link></td><td>{item.phone}</td><td>{item.device || '—'}</td><td><span className={item.due_on && item.due_on <= today ? 'overdue' : undefined}>{item.due_on ? dateLabel(item.due_on) : 'Tarih eksik'}</span></td></tr>)}</tbody>
       </table></div> : <p>{search ? 'Aramanıza uyan müşteri bulunamadı.' : 'Henüz müşteri kaydı yok.'}</p>}
     </section>
     <section className="panel-card" id="kayit"><h2>Yeni müşteri kaydı</h2><CustomerForm today={today} /></section>

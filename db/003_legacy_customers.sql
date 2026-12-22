@@ -1,0 +1,5 @@
+BEGIN;
+
+ALTER TABLE customers ALTER COLUMN installed_on DROP NOT NULL;
+
+COMMIT;
