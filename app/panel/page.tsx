@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { ArrowLeft, Bell, CalendarCheck, LayoutDashboard, LogOut, Plus, Search, Users, Wallet } from 'lucide-react';
+import { ArrowLeft, Bell, CalendarCheck, LayoutDashboard, LogOut, Pencil, Plus, Search, Users, Wallet } from 'lucide-react';
 import Link from 'next/link';
 import { Brand } from '../brand';
 import { isAdmin } from '../../lib/auth';
@@ -198,8 +198,16 @@ async function Customers({ params, today }: {params: Params; today: string}) {
         <button className="button button-outline" type="submit"><Search size={17} /> Ara</button>
       </form>
       {customers.length ? <div className="table-scroll"><table>
-        <thead><tr><th>Müşteri</th><th>Telefon</th><th>Cihaz</th><th>Bakım tarihi</th></tr></thead>
-        <tbody>{customers.map(item => <tr key={item.id}><td><Link href={`/panel?menu=musteriler&musteri=${item.id}#detay`}>{item.name}</Link></td><td>{item.phone}</td><td>{item.device || '—'}</td><td><span className={item.due_on && item.due_on <= today ? 'overdue' : undefined}>{item.due_on ? dateLabel(item.due_on) : 'Tarih eksik'}</span></td></tr>)}</tbody>
+        <thead><tr><th>Müşteri</th><th>Telefon</th><th>Cihaz</th><th>Bakım tarihi</th><th>İşlem</th></tr></thead>
+        <tbody>{customers.map(item => <tr key={item.id}>
+          <td><Link href={customerLink(item.id)}>{item.name}</Link></td>
+          <td>{item.phone}</td>
+          <td>{item.device || '—'}</td>
+          <td><span className={item.due_on && item.due_on <= today ? 'overdue' : undefined}>{item.due_on ? dateLabel(item.due_on) : 'Tarih eksik'}</span></td>
+          <td><Link className="button button-outline button-small" href={customerLink(item.id)} aria-label={`${item.name} kaydını düzenle`}>
+            <Pencil size={15} aria-hidden="true" /> Düzenle
+          </Link></td>
+        </tr>)}</tbody>
       </table></div> : <p>{search ? 'Aramanıza uyan müşteri bulunamadı.' : 'Henüz müşteri kaydı yok.'}</p>}
     </section>
     <section className="panel-card" id="kayit"><h2>Yeni müşteri kaydı</h2><CustomerForm today={today} /></section>
