@@ -1,9 +1,8 @@
-import { Droplet } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 
 export function Brand() {
   return <Link href="/" className="brand" aria-label="Rio Plus ana sayfa">
-    <span className="brand-icon"><Droplet size={19} strokeWidth={2.4} /></span>
-    <span>rio<span className="brand-plus">plus</span><sup>+</sup></span>
+    <Image src="/rio-plus.webp" width={895} height={270} alt="Rio Plus Su Arıtma Sistemleri" unoptimized />
   </Link>;
 }
