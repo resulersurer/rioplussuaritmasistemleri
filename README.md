@@ -4,7 +4,7 @@ Next.js tanıtım sitesi ve filtre bakım takibi için yönetim paneli. Ana sayf
 
 ## Kurulum
 
-1. Kendi Neon projenizi oluşturun. Neon SQL Editor'da [ilk veritabanı geçişini](db/001_initial.sql) çalıştırın.
+1. Kendi Neon projenizi oluşturun. Neon SQL Editor’da [başlangıç şemasını](db/001_initial.sql) ve ardından [kasa şemasını](db/002_cash_movements.sql) çalıştırın.
 2. `.env.example` dosyasını `.env.local` olarak kopyalayın ve aşağıdaki değerleri doldurun. Vercel projenizin Production ortamına aynı değişkenleri tanımlayın.
 3. Yerelde `npm ci` ve `npm run dev` çalıştırın. Derleme için `npm run build` kullanın.
 4. Vercel'e Next.js projesi olarak yayınlayın. Depodaki `vercel.json` günlük kontrolü yapılandırır.

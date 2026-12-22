@@ -106,3 +106,58 @@ td:last-child { white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+select { font: inherit; color: var(--ink); width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #bcd0c6; border-radius: 7px; background: #fbfdfb; }
+select:focus-visible { outline: 3px solid #18856b; outline-offset: 3px; }
+.crm-shell { display: grid; grid-template-columns: 244px minmax(0, 1fr); min-height: 100vh; background: #f2f6f4; }
+.crm-sidebar { color: #e6f3ee; background: #12332d; display: flex; flex-direction: column; gap: 36px; padding: 28px 18px; position: sticky; top: 0; height: 100vh; }
+.crm-sidebar .brand { padding-inline: 8px; width: fit-content; }
+.crm-sidebar .brand-plus, .crm-sidebar .brand sup { color: #86ddbc; }
+.crm-sidebar nav { display: grid; gap: 6px; }
+.crm-sidebar nav a, .crm-signout { display: flex; align-items: center; gap: 11px; min-height: 43px; padding: 9px 12px; border-radius: 8px; color: inherit; font-size: 14px; font-weight: 700; }
+.crm-sidebar nav a:hover, .crm-signout:hover { background: #204b40; }
+.crm-sidebar a[aria-current="page"] { color: #fff; background: #286452; }
+.crm-sidebar form { margin-top: auto; }
+.crm-signout { border: 0; background: transparent; }
+.crm-workspace { min-width: 0; }
+.crm-topbar { min-height: 66px; background: var(--paper); border-bottom: 1px solid var(--line); padding: 0 clamp(18px, 4vw, 42px); display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; font-weight: 700; }
+.crm-topbar time { color: var(--muted); font-weight: 500; }
+.crm-main { width: min(100%, 1450px); margin-inline: auto; display: grid; gap: 18px; padding: 28px clamp(18px, 4vw, 42px) 55px; }
+.crm-main h1 { font-size: clamp(29px, 4vw, 42px); letter-spacing: -.045em; margin: 0; }
+.crm-main h2 { font-size: 18px; }
+.crm-section h2 { margin: 0; }
+.crm-section > .detail-heading { margin-bottom: 12px; }
+.crm-section .detail-heading a { color: var(--green); font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.crm-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.crm-metric { display: flex; align-items: center; gap: 12px; padding: 18px; min-width: 0; }
+.metric-icon { flex: 0 0 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; background: var(--mint); color: var(--green); }
+.metric-icon.expense { background: #f8ebe4; color: #963a26; }
+.metric-icon.neutral { background: #e8edf6; color: #354d79; }
+.crm-metric div { min-width: 0; }
+.crm-metric div span, .crm-metric strong { display: block; overflow-wrap: anywhere; }
+.crm-metric div span { color: var(--muted); font-size: 13px; margin-bottom: 5px; }
+.crm-metric strong { font-size: clamp(19px, 2.3vw, 30px); letter-spacing: -.04em; }
+.crm-overview-grid { display: grid; grid-template-columns: minmax(235px, .85fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+.crm-operations a { display: flex; align-items: center; gap: 9px; min-height: 47px; border-top: 1px solid var(--line); }
+.crm-operations a strong { margin-left: auto; }
+.crm-toolbar { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
+.crm-badge { display: inline-block; color: var(--green); background: var(--mint); padding: 5px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+.crm-badge.overdue { background: #f8ebe4; color: #963a26; }
+.income-amount { color: var(--green); font-weight: 700; white-space: nowrap; }
+.expense-amount { color: #963a26; font-weight: 700; white-space: nowrap; }
+.voided-amount { color: var(--muted); text-decoration: line-through; white-space: nowrap; }
+.void-action form { margin-top: 5px; }
+.void-action summary { cursor: pointer; }
+@media (max-width: 1050px) {
+  .crm-shell { grid-template-columns: 192px minmax(0, 1fr); }
+  .crm-overview-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .crm-shell { display: block; }
+  .crm-sidebar { position: static; height: auto; padding: 12px 16px; gap: 12px; display: grid; grid-template-columns: 1fr auto; align-items: center; }
+  .crm-sidebar nav { grid-column: 1 / -1; grid-row: 2; display: flex; overflow-x: auto; }
+  .crm-sidebar nav a { white-space: nowrap; }
+  .crm-sidebar form { margin-top: 0; }
+  .crm-topbar { min-height: 46px; }
+  .crm-cards { grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr)); }
+}
